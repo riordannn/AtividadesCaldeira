@@ -1,4 +1,7 @@
-package exercicios;
+package exercicios.lista01;
+
+import exercicios.Entrada;
+import exercicios.ListaBase;
 
 import java.util.Scanner;
 

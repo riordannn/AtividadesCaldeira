@@ -46,30 +46,43 @@ public class Main {
                 return listas;
             }
 
-            File[] arquivos = new File(url.toURI()).listFiles();
-            if (arquivos == null) {
-                return listas;
-            }
-
-            Arrays.sort(arquivos);
-            for (File arquivo : arquivos) {
-                String nome = arquivo.getName();
-                if (!nome.endsWith(".class") || nome.contains("$")) {
-                    continue;
-                }
-
-                String nomeClasse = "exercicios." + nome.substring(0, nome.length() - 6);
-                Class<?> classe = Class.forName(nomeClasse);
-                if (ListaDeExercicios.class.isAssignableFrom(classe)
-                        && !classe.isInterface()
-                        && !Modifier.isAbstract(classe.getModifiers())) {
-                    listas.add((ListaDeExercicios) classe.getDeclaredConstructor().newInstance());
-                }
-            }
+            procurarListas(new File(url.toURI()), "exercicios", listas);
         } catch (Exception e) {
             System.out.println("erro ao carregar as listas: " + e.getMessage());
         }
 
         return listas;
+    }
+
+    private static void procurarListas(File pasta, String pacote, List<ListaDeExercicios> listas) throws Exception {
+        File[] arquivos = pasta.listFiles();
+        if (arquivos == null) {
+            return;
+        }
+
+        Arrays.sort(arquivos);
+        for (File arquivo : arquivos) {
+            if (arquivo.isDirectory()) {
+                procurarListas(arquivo, pacote + "." + arquivo.getName(), listas);
+                continue;
+            }
+
+            if (pacote.equals("exercicios")) {
+                continue;
+            }
+
+            String nome = arquivo.getName();
+            if (!nome.endsWith(".class") || nome.contains("$")) {
+                continue;
+            }
+
+            String nomeClasse = pacote + "." + nome.substring(0, nome.length() - 6);
+            Class<?> classe = Class.forName(nomeClasse);
+            if (ListaDeExercicios.class.isAssignableFrom(classe)
+                    && !classe.isInterface()
+                    && !Modifier.isAbstract(classe.getModifiers())) {
+                listas.add((ListaDeExercicios) classe.getDeclaredConstructor().newInstance());
+            }
+        }
     }
 }
