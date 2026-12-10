@@ -1,47 +1,75 @@
-import Exercicio01.Exercicio01;
+import exercicios.Entrada;
+import exercicios.ListaDeExercicios;
+
+import java.io.File;
+import java.lang.reflect.Modifier;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
 
-    public static void main(String args[]){
+    public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        int num = 1;
-        do{
-            System.out.println("BEM VINDO A LISTA DE LISTAS DE EXERCICIOS");
-            System.out.println("+++++++++++++++++++++++++++++++++++++++++++++++++++");
-            System.out.println("deseja ver qual atividade? digite o numero conforme o que deseja testar");
-            System.out.println(
-                    "01- Lista de exercicios 01" +
-                            "02- 2 numeros" +
-                            "03- 3 numeros" +
-                            "04- salario mínimo" +
-                            "05- horário" +
-                            "06- idade" +
-                            "07- empresa de consorcio" +
-                            "08- filas prioritárias"
-            );
-            System.out.println("++++++++++++++++++++++++++++++++++++++++++++++++++");
-            num = scanner.nextInt();
-            switch(num){
-                case 1: Exercicio01.menu();
-                    break;
-                case 2:
-                    break;
-                case 3: ;
-                    break;
-                case 4: ;
-                    break;
-                case 5: ;
-                    break;
-                case 6: ;
-                    break;
-                case 8: ;
-                    break;
-                case 7:  ;
-                    break;
-                default: System.out.println("digitou o numero errado");
+        List<ListaDeExercicios> listas = buscarListas();
+
+        int opcao;
+        do {
+            System.out.println();
+            System.out.println("LISTAS DE EXERCICIOS");
+            System.out.println("--------------------");
+            for (int i = 0; i < listas.size(); i++) {
+                System.out.println((i + 1) + " - " + listas.get(i).getTitulo());
             }
-        }while (num != 0);
-        System.out.println("++++++++++++++++++++++++++++++++++++++++++++++++++++");
+            System.out.println("0 - sair");
+            System.out.print("escolha uma lista: ");
+            opcao = Entrada.lerInteiro(scanner);
+
+            if (opcao > 0 && opcao <= listas.size()) {
+                listas.get(opcao - 1).menu(scanner);
+            } else if (opcao != 0) {
+                System.out.println("opcao invalida");
+            }
+        } while (opcao != 0);
+
+        scanner.close();
+    }
+
+    public static List<ListaDeExercicios> buscarListas() {
+        List<ListaDeExercicios> listas = new ArrayList<>();
+
+        try {
+            URL url = Main.class.getClassLoader().getResource("exercicios");
+            if (url == null) {
+                return listas;
+            }
+
+            File[] arquivos = new File(url.toURI()).listFiles();
+            if (arquivos == null) {
+                return listas;
+            }
+
+            Arrays.sort(arquivos);
+            for (File arquivo : arquivos) {
+                String nome = arquivo.getName();
+                if (!nome.endsWith(".class") || nome.contains("$")) {
+                    continue;
+                }
+
+                String nomeClasse = "exercicios." + nome.substring(0, nome.length() - 6);
+                Class<?> classe = Class.forName(nomeClasse);
+                if (ListaDeExercicios.class.isAssignableFrom(classe)
+                        && !classe.isInterface()
+                        && !Modifier.isAbstract(classe.getModifiers())) {
+                    listas.add((ListaDeExercicios) classe.getDeclaredConstructor().newInstance());
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("erro ao carregar as listas: " + e.getMessage());
+        }
+
+        return listas;
     }
 }
